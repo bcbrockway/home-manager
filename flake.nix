@@ -7,12 +7,23 @@
       url = "github:nix-community/home-manager/release-25.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    rose-pine-hyprcursor = {
+      url = "github:ndom91/rose-pine-hyprcursor";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # XCursor fallback theme (used by GTK and any app without hyprcursor support).
+    breezex-dark = {
+      url = "https://github.com/ful1e5/BreezeX_Cursor/releases/download/v2.0.1/BreezeX-Dark.tar.xz";
+      flake = false;
+    };
   };
 
   outputs =
     { nixpkgs
     , nixpkgs-unstable
     , home-manager
+    , rose-pine-hyprcursor
+    , breezex-dark
     , ...
     }:
     let
@@ -33,6 +44,8 @@
           modules = [ ./work-laptop.nix ];
           extraSpecialArgs = {
             inherit latest;
+            rosePineHyprcursor = rose-pine-hyprcursor.packages.${system}.default;
+            breezexDark = breezex-dark;
           };
         };
         vagrant = home-manager.lib.homeManagerConfiguration {

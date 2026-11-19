@@ -18,8 +18,30 @@
     sessionVariables = {
       GOBIN = "/home/${username}/go/bin";
       VAGRANT_DEFAULT_PROVIDER = "libvirt";
+      XCURSOR_THEME = "BreezeX-Dark";
+      XCURSOR_SIZE = "28";
+      XCURSOR_PATH = "/home/${username}/.local/share/icons:/usr/share/icons:/usr/share/pixmaps";
     };
   };
+
+  # Login-manager and systemd user services (e.g. Hyprland) read this environment,
+  # not the shell's. Keep in sync with home.sessionVariables above.
+  systemd.user.sessionVariables = {
+    XCURSOR_THEME = "BreezeX-Dark";
+    XCURSOR_SIZE = "28";
+    XCURSOR_PATH = "/home/${username}/.local/share/icons:/usr/share/icons:/usr/share/pixmaps";
+  };
+
+  # GTK apps do not support server-side cursors, so they fall back to XCursor. The wiki says to
+  # set the GNOME cursor theme and size too: https://wiki.hypr.land/hypr-ecosystem/user/hyprcursor/#important-notes
+  dconf.settings."org/gnome/desktop/interface" = {
+    cursor-theme = "BreezeX-Dark";
+    cursor-size = 28;
+  };
+
+  # Ported from the hand-edited ~/.profile (Ubuntu default plus PATH blocks).
+  # Replaces the unmanaged file on switch; run with `-b backup` so the original is kept.
+  home.file.".profile".source = ./dotfiles/profile;
 
   home.packages = with pkgs; [
     # AWS
@@ -34,6 +56,7 @@
     nodejs
 
     # Tools
+    latest.anki
     latest.claude-code
     latest.devbox
     direnv

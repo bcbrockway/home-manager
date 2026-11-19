@@ -1,0 +1,45 @@
+{ pkgs
+, latest
+, rosePineHyprcursor
+, breezexDark
+, ...
+}:
+{
+  wayland.windowManager.hyprland = {
+    enable = true;
+    package = latest.hyprland;
+    # Must stay false: with systemd on, HM writes ~/.config/hypr/hyprland.conf with only its
+    # own lines, which replaces Hyprland's stock default config (and the SUPER+Q kitty bind).
+    # Hyprland then generates the stock config itself on first launch.
+    # Side effect: nothing imports WAYLAND_DISPLAY into the systemd user env, so kanshi
+    # (a user unit) must be started by hl.on("hyprland.start") in ~/.config/hypr/hyprland.lua.
+    # Starting it from the unit's own autostart fails with "failed to connect to display".
+    systemd.enable = false;
+  };
+
+  # Hyprland 0.56 reads the Lua config. HM's `settings` option only emits the legacy hyprland.conf
+  # syntax, so the config is managed as a file instead. Edit modules/hyprland/hyprland.lua.
+  # xdg.configFile."hypr/hyprland.lua".source = ./hyprland/hyprland.lua;
+
+  # Hyprcursor theme. Hyprcursor searches ~/.local/share/icons; HYPRCURSOR_THEME in
+  # hyprland.lua must match the theme name. Without an installed theme Hyprland draws
+  # its built-in droplet cursor.
+  xdg.dataFile."icons/rose-pine-hyprcursor".source =
+    "${rosePineHyprcursor}/share/icons/rose-pine-hyprcursor";
+
+  # XCursor fallback theme (BreezeX-Dark), for GTK and apps without hyprcursor support.
+  # Found via XCURSOR_PATH, which home.nix sets to include ~/.local/share/icons.
+  xdg.dataFile."icons/BreezeX-Dark".source = breezexDark;
+
+  # Packages the stock hyprland.lua binds call: kitty (SUPER+Q), dolphin (SUPER+E),
+  # hyprlauncher (SUPER+R), brightnessctl (brightness keys), playerctl (media keys).
+  # hyprpaper is installed for later use; it has no autostart or config yet.
+  home.packages = [
+    pkgs.kitty
+    pkgs.kdePackages.dolphin
+    latest.hyprlauncher
+    latest.hyprpaper
+    pkgs.brightnessctl
+    pkgs.playerctl
+  ];
+}

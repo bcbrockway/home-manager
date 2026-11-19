@@ -13,6 +13,9 @@ let
   gdmSwayNixEnabled =
     pkgs.stdenv.isLinux && config.targets.genericLinux.enable && config.wayland.windowManager.sway.enable;
 
+  gdmHyprlandNixEnabled =
+    pkgs.stdenv.isLinux && config.targets.genericLinux.enable && config.wayland.windowManager.hyprland.enable;
+
   swayNixLauncher = pkgs.writeText "sway-nix" ''
     #!/usr/bin/env bash
     set -euo pipefail
@@ -34,6 +37,31 @@ let
     install -d /usr/local/share/wayland-sessions
     install -m755 ${swayNixLauncher} /usr/local/bin/sway-nix
     install -m644 ${swayNixDesktop} /usr/local/share/wayland-sessions/sway-nix.desktop
+  '';
+
+  # Hyprland runs the Nix-profile `start-hyprland` (the wiki's launcher). The first launch from
+  # GDM is known to crash Hyprland; a TTY `start-hyprland` is the fallback. See modules/hyprland.nix.
+  hyprlandNixLauncher = pkgs.writeText "hyprland-nix" ''
+    #!/usr/bin/env bash
+    set -euo pipefail
+    exec "''${HOME}/.nix-profile/bin/start-hyprland" "''$@"
+  '';
+
+  hyprlandNixDesktop = pkgs.writeText "hyprland-nix.desktop" ''
+    [Desktop Entry]
+    Name=Hyprland (Nix)
+    Comment=Hyprland (Home Manager / Nix profile)
+    Exec=/usr/local/bin/hyprland-nix
+    Type=Application
+    DesktopNames=Hyprland
+  '';
+
+  installGdmHyprlandNixFiles = pkgs.writeShellScript "hm-install-gdm-hyprland-nix" ''
+    set -euo pipefail
+    PATH="${lib.makeBinPath [ pkgs.coreutils ]}"
+    install -d /usr/local/share/wayland-sessions
+    install -m755 ${hyprlandNixLauncher} /usr/local/bin/hyprland-nix
+    install -m644 ${hyprlandNixDesktop} /usr/local/share/wayland-sessions/hyprland-nix.desktop
   '';
 
   # Sway binds XF86MonBrightness* to `light` (modules/sway.nix). On Ubuntu, sysfs backlight
@@ -177,6 +205,7 @@ in
   imports = [
     ./home.nix
     ./modules/sway.nix
+    ./modules/hyprland.nix
     ./modules/cursor-mintel-skills.nix
   ];
 
@@ -215,6 +244,28 @@ in
 
         if [ -n "$update" ]; then
           echo "home-manager: GDM Sway (Nix) session files missing or outdated; installing under /usr/local (sudo)." >&2
+          $DRY_RUN_CMD /usr/bin/sudo "$installer"
+        fi
+      '';
+    })
+    (lib.mkIf gdmHyprlandNixEnabled {
+      installGdmHyprlandNixSession = lib.hm.dag.entryAfter [ "installPackages" ] ''
+        set -eu
+        launcher=${lib.escapeShellArg hyprlandNixLauncher}
+        desktop=${lib.escapeShellArg hyprlandNixDesktop}
+        installer=${lib.escapeShellArg installGdmHyprlandNixFiles}
+        cmp=${lib.escapeShellArg "${pkgs.diffutils}/bin/cmp"}
+
+        update=
+        if [ ! -f /usr/local/bin/hyprland-nix ] || ! "$cmp" -s "$launcher" /usr/local/bin/hyprland-nix; then
+          update=1
+        fi
+        if [ ! -f /usr/local/share/wayland-sessions/hyprland-nix.desktop ] || ! "$cmp" -s "$desktop" /usr/local/share/wayland-sessions/hyprland-nix.desktop; then
+          update=1
+        fi
+
+        if [ -n "$update" ]; then
+          echo "home-manager: GDM Hyprland (Nix) session files missing or outdated; installing under /usr/local (sudo)." >&2
           $DRY_RUN_CMD /usr/bin/sudo "$installer"
         fi
       '';
