@@ -7,7 +7,11 @@
 {
   wayland.windowManager.hyprland = {
     enable = true;
-    package = latest.hyprland;
+    package = pkgs.hyprland;
+    # Adopt the 26.05 default explicitly (silences the stateVersion warning). With "lua",
+    # HM only writes hypr/hyprland.lua when settings/extraConfig/plugins/systemd are set;
+    # none are here, so the live ~/.config/hypr/hyprland.lua is not generated over.
+    configType = "lua";
     # Must stay false: with systemd on, HM writes ~/.config/hypr/hyprland.conf with only its
     # own lines, which replaces Hyprland's stock default config (and the SUPER+Q kitty bind).
     # Hyprland then generates the stock config itself on first launch.
@@ -31,14 +35,13 @@
   # Found via XCURSOR_PATH, which home.nix sets to include ~/.local/share/icons.
   xdg.dataFile."icons/BreezeX-Dark".source = breezexDark;
 
-  # Packages the stock hyprland.lua binds call: kitty (SUPER+Q), dolphin (SUPER+E),
-  # hyprlauncher (SUPER+R), brightnessctl (brightness keys), playerctl (media keys).
+  # Packages the stock hyprland.lua binds call: kitty (SUPER+Q), hyprlauncher (SUPER+R),
+  # brightnessctl (brightness keys), playerctl (media keys).
+  # File manager (SUPER+E) is the system Nautilus from apt, not Nix.
   # hyprpaper is installed for later use; it has no autostart or config yet.
   home.packages = [
-    pkgs.kitty
-    pkgs.kdePackages.dolphin
-    latest.hyprlauncher
-    latest.hyprpaper
+    pkgs.hyprlauncher
+    pkgs.hyprpaper
     pkgs.brightnessctl
     pkgs.playerctl
   ];

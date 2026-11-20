@@ -43,7 +43,7 @@ hl.monitor({
 
 -- Set programs that you use
 local terminal    = "kitty"
-local fileManager = "dolphin"
+local fileManager = "nautilus"
 local menu        = "hyprlauncher"
 
 
@@ -61,6 +61,7 @@ hl.on("hyprland.start", function ()
   -- systemd.enable = false in modules/hyprland.nix nothing imports it, so kanshi
   -- otherwise fails with "failed to connect to display" and hits its start limit.
   hl.exec_cmd("sh -c 'dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP && systemctl --user reset-failed kanshi.service; systemctl --user restart kanshi.service'")
+  hl.exec_cmd("hyprpaper")
   hl.exec_cmd("nm-applet")
   hl.exec_cmd("waybar")
 end)
@@ -103,7 +104,7 @@ hl.env("HYPRCURSOR_SIZE", "28")
 hl.config({
     general = {
         gaps_in  = 5,
-        gaps_out = 20,
+        gaps_out = 10,
 
         border_size = 2,
 
@@ -271,21 +272,105 @@ hl.device({
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
-hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
+hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
 local closeWindowBind = hl.bind(mainMod .. " + C", hl.dsp.window.close())
+
 -- closeWindowBind:set_enabled(false)
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
+hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
-hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
+-- Ported from sway's default Mod+f (fullscreen toggle)
+hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ action = "toggle" }))
+hl.bind(mainMod .. " + SPACE", hl.dsp.window.float({ action = "toggle" }))
+hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
+hl.bind(mainMod .. " + W", hl.dsp.group.toggle())
+
+-- Move the focused window into an existing group in that direction
+hl.bind(mainMod .. " + SHIFT + ALT + left",  hl.dsp.window.move({ into_group = "left" }))
+hl.bind(mainMod .. " + SHIFT + ALT + right", hl.dsp.window.move({ into_group = "right" }))
+hl.bind(mainMod .. " + SHIFT + ALT + up",    hl.dsp.window.move({ into_group = "up" }))
+hl.bind(mainMod .. " + SHIFT + ALT + down",  hl.dsp.window.move({ into_group = "down" }))
+
+-- Ported from sway (modules/sway.nix). Chromium flags match sway's $chromeSettings.
+local chromeSettings = "--enable-features=UseOzonePlatform,NativeNotifications,SystemNotifications --ozone-platform=wayland"
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("microsoft-edge " .. chromeSettings .. " --profile-directory=Default"))
+hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("microsoft-edge " .. chromeSettings .. " --profile-directory=Default --app-id=dlgohinmglaoopaiplliaecdpmnepmga --app-url=https://app.todoist.com/app"))
+hl.bind(mainMod .. " + SHIFT + F", hl.dsp.exec_cmd("microsoft-edge " .. chromeSettings .. " --profile-directory=Default --app-id=ompifgpmddkgmclendfeacglnodjjndh --app-url=https://teams.cloud.microsoft/?clientType=pwa"))
+hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("google-chrome-stable " .. chromeSettings))
+hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("/usr/share/cursor/cursor"))
 
 -- Move focus with mainMod + arrow keys
-hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
-hl.bind(mainMod .. " + up",    hl.dsp.focus({ direction = "up" }))
-hl.bind(mainMod .. " + down",  hl.dsp.focus({ direction = "down" }))
+-- Context-aware arrows.
+--   grouped, left/right: switch tabs; at the first (left) or last (right) tab, move focus
+--     to the window in that direction, outside the group
+--   grouped, up/down, and not grouped: move focus in that direction
+local function arrowFocus(dir, horizontal)
+    return function()
+        local w = hl.get_active_window()
+        if horizontal and w and w.group then
+            local g = w.group
+            local atEdge = (dir == "left" and g.current_index <= 1)
+                or (dir == "right" and g.current_index >= g.size)
+            if atEdge then
+                hl.dispatch(hl.dsp.focus({ direction = dir }))
+            else
+                if dir == "right" then
+                    hl.dispatch(hl.dsp.group.next())
+                else
+                    hl.dispatch(hl.dsp.group.prev())
+                end
+            end
+        else
+            hl.dispatch(hl.dsp.focus({ direction = dir }))
+        end
+    end
+end
+
+hl.bind(mainMod .. " + left",  arrowFocus("left",  true))
+hl.bind(mainMod .. " + right", arrowFocus("right", true))
+hl.bind(mainMod .. " + up",    arrowFocus("up",    false))
+hl.bind(mainMod .. " + down",  arrowFocus("down",  false))
+
+-- Ported from sway's default Mod+Shift+arrow binds: move the focused window
+-- Context-aware Mod+Shift+arrows:
+--   grouped, left/right: reorder within the group; at the first (left) or last (right)
+--     position, leave the group in that direction instead
+--   grouped, up/down: leave the group in that direction
+--   not grouped: move in that direction, joining an adjacent group if there is one
+local function arrowMove(dir)
+    return function()
+        local w = hl.get_active_window()
+        if w and w.group then
+            local g = w.group
+            local horizontal = (dir == "left" or dir == "right")
+            if horizontal then
+                local atEdge = (dir == "left" and g.current_index <= 1)
+                    or (dir == "right" and g.current_index >= g.size)
+                if atEdge then
+                    hl.dispatch(hl.dsp.window.move({ out_of_group = dir }))
+                else
+                    hl.dispatch(hl.dsp.group.move_window({ forward = (dir == "right") }))
+                end
+            else
+                hl.dispatch(hl.dsp.window.move({ out_of_group = dir }))
+            end
+        else
+            hl.dispatch(hl.dsp.window.move({ direction = dir, group_aware = true }))
+        end
+    end
+end
+
+hl.bind(mainMod .. " + SHIFT + left",  arrowMove("left"))
+hl.bind(mainMod .. " + SHIFT + right", arrowMove("right"))
+hl.bind(mainMod .. " + SHIFT + up",    arrowMove("up"))
+hl.bind(mainMod .. " + SHIFT + down",  arrowMove("down"))
+
+-- Ported from sway: move the current workspace to the monitor in that direction
+hl.bind(mainMod .. " + CTRL + left",  hl.dsp.workspace.move({ monitor = "l" }))
+hl.bind(mainMod .. " + CTRL + right", hl.dsp.workspace.move({ monitor = "r" }))
+hl.bind(mainMod .. " + CTRL + up",    hl.dsp.workspace.move({ monitor = "u" }))
+hl.bind(mainMod .. " + CTRL + down",  hl.dsp.workspace.move({ monitor = "d" }))
 
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
@@ -320,6 +405,9 @@ hl.bind("XF86AudioNext",  hl.dsp.exec_cmd("playerctl next"),       { locked = tr
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
+
+-- Ported from sway (modules/sway.nix: Print = flameshot gui)
+hl.bind("Print", hl.dsp.exec_cmd("flameshot gui"))
 
 
 --------------------------------

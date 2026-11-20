@@ -2,6 +2,7 @@
 , lib
 , pkgs
 , latest
+, latestWaybar
 , ...
 }:
 let
@@ -14,7 +15,8 @@ let
   edgeExe = lib.getExe latest.microsoft-edge;
   flameshotExe = lib.getExe latest.flameshot;
   gnomeKeyringDaemonExe = lib.getExe' pkgs.gnome-keyring "gnome-keyring-daemon";
-  lightExe = lib.getExe pkgs.light;
+  # `light` is removed in release-26.05; brightnessctl replaces it (same tool as hyprland.nix).
+  brightnessctlExe = lib.getExe pkgs.brightnessctl;
   # Nix nm-applet links nixpkgs libnm, which does not load Ubuntu VPN editor plugins
   # under /usr/lib/x86_64-linux-gnu/NetworkManager/ (e.g. openvpn). Use the OS applet on
   # genericLinux; apt: network-manager-openvpn-gnome.
@@ -104,7 +106,6 @@ in
       latest.google-chrome
       latest.microsoft-edge
       libnotify
-      light
       pulseaudio
       rofi
       latest.pwvucontrol
@@ -295,7 +296,7 @@ in
       ];
 
       bars = [
-        { command = "${lib.getExe pkgs.waybar}"; }
+        { command = "${lib.getExe latestWaybar}"; }
       ];
 
       window.commands =
@@ -361,8 +362,8 @@ in
         XF86AudioMute = "exec --no-startup-id ${pactlExe} set-sink-mute 0 toggle";
         XF86AudioLowerVolume = "exec --no-startup-id ${pactlExe} set-sink-volume 0 -5%";
         XF86AudioRaiseVolume = "exec --no-startup-id ${pactlExe} set-sink-volume 0 +5%";
-        XF86MonBrightnessDown = "exec --no-startup-id ${lightExe} -U 10";
-        XF86MonBrightnessUp = "exec --no-startup-id ${lightExe} -A 10";
+        XF86MonBrightnessDown = "exec --no-startup-id ${brightnessctlExe} -e4 -n2 set 10%-";
+        XF86MonBrightnessUp = "exec --no-startup-id ${brightnessctlExe} -e4 -n2 set 10%+";
       };
     };
   };

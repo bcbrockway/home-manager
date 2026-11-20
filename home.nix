@@ -1,4 +1,5 @@
-{ pkgs
+{ config
+, pkgs
 , latest
 , username ? "bbrockway"
 , ...
@@ -39,6 +40,46 @@
     cursor-size = 28;
   };
 
+  # Terminal font matches waybar (Ubuntu, 14px). Kitty needs a monospace face, so this is
+  # Ubuntu Mono (the Ubuntu family's monospace design), not proportional Ubuntu.
+  # programs.kitty also installs kitty, so it is not listed in modules/hyprland.nix.
+  programs.kitty = {
+    enable = true;
+    font = {
+      name = "Ubuntu Mono";
+      size = 11;
+    };
+    settings = {
+      window_padding_width = 5;
+      # Same as the waybar background (modules/waybar.nix: window#waybar).
+      # 1.0 is opaque. Needs a compositor, which Hyprland provides.
+      background_opacity = "0.75";
+
+      # Afterglow colour scheme (https://github.com/dexpota/kitty-themes/blob/master/themes/Afterglow.conf).
+      background = "#202020";
+      color0 = "#151515";
+      color1 = "#ac4142";
+      color2 = "#7e8d50";
+      color3 = "#e5b566";
+      color4 = "#6c99ba";
+      color5 = "#9e4e85";
+      color6 = "#7dd5cf";
+      color7 = "#d0d0d0";
+      color8 = "#505050";
+      color9 = "#ac4142";
+      color10 = "#7e8d50";
+      color11 = "#e5b566";
+      color12 = "#6c99ba";
+      color13 = "#9e4e85";
+      color14 = "#7dd5cf";
+      color15 = "#f5f5f5";
+      cursor = "#d0d0d0";
+      foreground = "#d0d0d0";
+      selection_background = "#303030";
+      selection_foreground = "#202020";
+    };
+  };
+
   # Ported from the hand-edited ~/.profile (Ubuntu default plus PATH blocks).
   # Replaces the unmanaged file on switch; run with `-b backup` so the original is kept.
   home.file.".profile".source = ./dotfiles/profile;
@@ -76,7 +117,7 @@
     # Nix vscode needs an AppArmor profile on Ubuntu 24.04; see home-manager docs / local AppArmor setup.
     latest.vsce # Visual Studio Code Extension Manager
     whois
-    wireshark-qt
+    wireshark
     yq-go
 
     # Kubernetes
@@ -148,6 +189,8 @@
 
   programs.zsh = {
     enable = true;
+    # Adopt the 26.05 default: config lives in ~/.config/zsh (ZDOTDIR), ~/.zshenv sources it.
+    dotDir = "${config.xdg.configHome}/zsh";
     enableCompletion = true;
     autosuggestion.enable = true;
     syntaxHighlighting.enable = true;

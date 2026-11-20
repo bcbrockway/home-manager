@@ -4,6 +4,10 @@ tasks:
     cmds:
     # home-manager activation syncs Mintel Cursor skills (see modules/cursor-mintel-skills.nix).
     - home-manager switch -b backup --flake .#${USER}
+  news:
+    cmds:
+    # --flake is required; without it home-manager falls back to NIX_PATH channels and fails to evaluate.
+    - home-manager news --flake .#${USER}
   update-repos:
     cmds:
     - nix flake update

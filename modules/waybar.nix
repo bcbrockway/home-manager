@@ -1,7 +1,11 @@
-{ pkgs, ... }:
+{ pkgs, latestWaybar, ... }:
 {
   programs.waybar = {
     enable = true;
+    # Waybar 0.15 and older send `dispatch workspace N` over the Hyprland socket, which
+    # Hyprland's Lua config rejects, so clicking a workspace does nothing. Waybar 0.16 (unstable)
+    # sends the Lua `hl.dsp.focus` form.
+    package = latestWaybar;
     systemd.enable = false;
     style = ''
       * {
@@ -14,7 +18,7 @@
       }
 
       window#waybar {
-        background: #242424;
+        background: #202020;
         color: white;
       }
 
@@ -32,8 +36,14 @@
         color: white;
       }
 
-      #workspaces button.focused {
+      /* Sway sets .focused/.visible; Hyprland sets .active (focused) and .visible (shown on any monitor). */
+      #workspaces button.focused,
+      #workspaces button.active {
         background: #64727D;
+      }
+
+      #workspaces button.visible {
+        background: rgba(100, 114, 125, 0.35);
       }
 
       #mode, #clock, #battery, #network, #custom-ping-latency {
@@ -45,11 +55,11 @@
       }
 
       #clock, #network, #custom-ping-latency {
-        background-color: #242424;
+        background-color: #202020;
       }
 
       #battery {
-        background-color: #242424;
+        background-color: #202020;
         color: white;
       }
 
@@ -59,7 +69,7 @@
       }
 
       #tray {
-        background-color: #242424;
+        background-color: #202020;
         padding-right: 10px;
       }
 
@@ -73,8 +83,11 @@
       position = "top";
       height = 32;
       spacing = 10;
+      # Both workspace modules are listed: the one for the session that isn't running
+      # disables itself with a warning (Sway under Hyprland and vice versa).
       modules-left = [
         "sway/workspaces"
+        "hyprland/workspaces"
         "sway/mode"
       ];
       modules-center = [ "clock" ];
@@ -87,11 +100,14 @@
       "sway/workspaces" = {
         disable-scroll = true;
       };
+      "hyprland/workspaces" = {
+        disable-scroll = true;
+      };
       "clock".format = "{:%d/%m/%Y %H:%M}";
       network = {
         interval = 2;
-        format-ethernet = " {bandwidthDownBytes}  {bandwidthUpBytes}";
-        format-wifi = " {bandwidthDownBytes}  {bandwidthUpBytes}";
+        format-ethernet = " {bandwidthUpBytes}  {bandwidthDownBytes}";
+        format-wifi = " {bandwidthUpBytes}  {bandwidthDownBytes}";
         format-linked = " —  —";
         format-disconnected = "";
         tooltip = false;

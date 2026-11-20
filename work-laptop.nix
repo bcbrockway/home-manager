@@ -64,9 +64,10 @@ let
     install -m644 ${hyprlandNixDesktop} /usr/local/share/wayland-sessions/hyprland-nix.desktop
   '';
 
-  # Sway binds XF86MonBrightness* to `light` (modules/sway.nix). On Ubuntu, sysfs backlight
-  # is root:root 0644 so `light` fails silently until udev chowns to video (use %k, not %S%p).
-  # Also adds the user to `video` on first switch; re-login once if needed. Test: `light -A 5`.
+  # Sway and Hyprland bind XF86MonBrightness* to `brightnessctl` (modules/sway.nix, modules/hyprland/hyprland.lua).
+  # On Ubuntu, sysfs backlight is root:root 0644 so brightnessctl fails silently until udev chowns
+  # to video (use %k, not %S%p). Also adds the user to `video` on first switch; re-login once if
+  # needed. Test: `brightnessctl set 5%+`.
   # This file is only imported by the work-laptop profile (vagrant.nix imports home.nix
   # directly), so gating /etc-touching activations on genericLinux is laptop-only.
   genericLinuxEnabled = pkgs.stdenv.isLinux && config.targets.genericLinux.enable;
