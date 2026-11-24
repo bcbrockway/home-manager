@@ -47,7 +47,7 @@
     enable = true;
     font = {
       name = "Ubuntu Mono";
-      size = 11;
+      size = 12;
     };
     settings = {
       window_padding_width = 5;
@@ -277,6 +277,40 @@
       '';
       adecode = ''
         aws sts decode-authorization-message --encoded-message="$1" --query="DecodedMessage" --output="text" | jq .
+      '';
+      hcpop = ''
+        local CMD; CMD="$1"; shift
+        case "$CMD" in
+          rerun)
+            local NAMESPACE MODULE
+            while [[ $# -gt 0 ]]; do
+              case "$1" in
+                -n)
+                  NAMESPACE="$2"
+                  shift 2
+                  ;;
+                -*)
+                  echo "Unknown option: $1" >&2
+                  return 1
+                  ;;
+                *)
+                  MODULE="$1"
+                  shift
+                  ;;
+              esac
+            done
+            if [[ -z $NAMESPACE || -z $MODULE ]]; then
+              echo "Usage: hcpop rerun -n <namespace> <module>" >&2
+              return 1
+            fi
+            kubectl -n "$NAMESPACE" patch module.app.terraform.io "$MODULE" \
+              --type=merge --patch '{"spec":{"restartedAt":"'"$(date -u -Iseconds)"'"}}'
+            ;;
+          *)
+            echo "Usage: hcpop <rerun> ..." >&2
+            return 1
+            ;;
+        esac
       '';
       tgau = ''
         rm -rf .terragrunt-cache && terragrunt init -upgrade && terragrunt apply --terragrunt-no-auto-init
