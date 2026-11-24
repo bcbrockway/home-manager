@@ -1,0 +1,27 @@
+---
+description: Flake evaluation ignores untracked files in this git repo
+globs: "**/*.nix,flake.nix"
+---
+# Untracked files are invisible to flake evaluation
+
+In a git repo, `nix build .#...` and `home-manager switch --flake .#...` only see **git-tracked** files.
+A new file such as `pkgs/ubuntu-font-family.nix` that is not yet tracked fails with:
+
+```
+error: path '/nix/store/...-source/pkgs/ubuntu-font-family.nix' does not exist
+```
+
+Wrong (fails while the new file is untracked):
+
+```bash
+nix build --no-link '.#homeConfigurations.bbrockway.activationPackage'
+```
+
+Right (`path:` copies the whole working tree, including untracked files):
+
+```bash
+nix build --no-link 'path:.#homeConfigurations.bbrockway.activationPackage'
+```
+
+- Do **not** run `git add` yourself. The user's git rule is read-only; ask the user to stage new files before `home-manager switch --flake .#bbrockway`.
+- Once the file is tracked, the plain `.#...` form works again.

@@ -47,7 +47,7 @@
     enable = true;
     font = {
       name = "Ubuntu Mono";
-      size = 12;
+      size = 11;
     };
     settings = {
       window_padding_width = 5;
@@ -85,6 +85,10 @@
   home.file.".profile".source = ./dotfiles/profile;
 
   home.packages = with pkgs; [
+    # Ubuntu Mono for kitty (and Ubuntu for GTK). On macOS, Home Manager copies home.packages
+    # fonts into ~/Library/Fonts/HomeManager, so this also works there.
+    ubuntu-font-family
+
     # AWS
     aws-nuke
     latest.awscli2

@@ -34,6 +34,11 @@
       pkgs = import nixpkgs {
         inherit system;
         config.allowUnfree = true;
+        overlays = [
+          (final: _prev: {
+            ubuntu-font-family = final.callPackage ./pkgs/ubuntu-font-family.nix { };
+          })
+        ];
       };
       latest = import nixpkgs-unstable {
         inherit system;

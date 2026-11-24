@@ -80,8 +80,10 @@ in
   # fonts instead of heavy fallbacks. GNOME sessions keep their own dconf fonts; this only
   # affects the Home Manager profile that imports this module.
   gtk.enable = true;
+  # Same Ubuntu 0.869 files as the apt fonts on Ubuntu (see pkgs/ubuntu-font-family.nix).
+  # Was pkgs.ubuntu-classic (0.83), which gave a second "Ubuntu Mono" and changed kitty's font.
   gtk.font = {
-    package = pkgs.ubuntu-classic;
+    package = pkgs.ubuntu-font-family;
     name = "Ubuntu";
     size = 11;
   };

@@ -31,11 +31,13 @@ hl.monitor({
 
 
 -- Tab bar text for grouped windows (defaults were font_size 8, height 14).
+-- height 18 (was 22) and text_offset 6 (positive = up) pull the title closer to the top gap.
 hl.config({
     group = {
         groupbar = {
             font_size = 14,
-            height    = 22,
+            height    = 18,
+            text_offset = 6,
             keep_upper_gap = false,  -- no gap above grouped windows
         },
     },
