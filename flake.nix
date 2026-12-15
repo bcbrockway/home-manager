@@ -3,8 +3,6 @@
   inputs = {
     nixpkgs.url = "nixpkgs/release-26.05";
     nixpkgs-unstable.url = "nixpkgs/nixpkgs-unstable";
-    # Pinned to the exact rev that ships Waybar 0.16.0 (needed for Hyprland's Lua workspace dispatch).
-    nixpkgs-waybar.url = "github:NixOS/nixpkgs/19cfded70b91ca0981373973c5b1efffdd4d6647";
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -23,7 +21,6 @@
   outputs =
     { nixpkgs
     , nixpkgs-unstable
-    , nixpkgs-waybar
     , home-manager
     , rose-pine-hyprcursor
     , breezex-dark
@@ -44,10 +41,6 @@
         inherit system;
         config.allowUnfree = true;
       };
-      latestWaybar = (import nixpkgs-waybar {
-        inherit system;
-        config.allowUnfree = true;
-      }).waybar;
     in
     {
       homeConfigurations = {
@@ -55,7 +48,7 @@
           inherit pkgs;
           modules = [ ./work-laptop.nix ];
           extraSpecialArgs = {
-            inherit latest latestWaybar;
+            inherit latest;
             rosePineHyprcursor = rose-pine-hyprcursor.packages.${system}.default;
             breezexDark = breezex-dark;
           };
@@ -64,7 +57,7 @@
           inherit pkgs;
           modules = [ ./vagrant.nix ];
           extraSpecialArgs = {
-            inherit latest latestWaybar;
+            inherit latest;
           };
         };
       };

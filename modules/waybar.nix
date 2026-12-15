@@ -1,11 +1,11 @@
-{ pkgs, latestWaybar, ... }:
+{ pkgs, latest, ... }:
 {
   programs.waybar = {
     enable = true;
     # Waybar 0.15 and older send `dispatch workspace N` over the Hyprland socket, which
-    # Hyprland's Lua config rejects, so clicking a workspace does nothing. Waybar 0.16 (unstable)
+    # Hyprland's Lua config rejects, so clicking a workspace does nothing. Waybar 0.16 (nixpkgs-unstable)
     # sends the Lua `hl.dsp.focus` form.
-    package = latestWaybar;
+    package = latest.waybar;
     systemd.enable = false;
     style = ''
       * {

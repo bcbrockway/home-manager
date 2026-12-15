@@ -2,7 +2,6 @@
 , lib
 , pkgs
 , latest
-, latestWaybar
 , ...
 }:
 let
@@ -298,7 +297,7 @@ in
       ];
 
       bars = [
-        { command = "${lib.getExe latestWaybar}"; }
+        { command = "${lib.getExe latest.waybar}"; }
       ];
 
       window.commands =

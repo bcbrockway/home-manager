@@ -7,7 +7,11 @@
 {
   wayland.windowManager.hyprland = {
     enable = true;
-    package = pkgs.hyprland;
+    # From nixpkgs-unstable. The release channel's Hyprland 0.55.4 links aquamarine 0.11, which
+    # refuses to re-enable an output while a frame is in flight, so the laptop panel stayed black
+    # after undocking (kanshi applied laptop_only, Hyprland rejected the modeset). Unstable ships
+    # 0.57.2 with aquamarine 0.16, which cancels the stale frame on modeset.
+    package = latest.hyprland;
     # Adopt the 26.05 default explicitly (silences the stateVersion warning). With "lua",
     # HM only writes hypr/hyprland.lua when settings/extraConfig/plugins/systemd are set;
     # none are here, so the live ~/.config/hypr/hyprland.lua is not generated over.
@@ -39,9 +43,10 @@
   # brightnessctl (brightness keys), playerctl (media keys).
   # File manager (SUPER+E) is the system Nautilus from apt, not Nix.
   # hyprpaper is installed for later use; it has no autostart or config yet.
+  # hyprlauncher and hyprpaper come from nixpkgs-unstable to match Hyprland 0.57.
   home.packages = [
-    pkgs.hyprlauncher
-    pkgs.hyprpaper
+    latest.hyprlauncher
+    latest.hyprpaper
     pkgs.brightnessctl
     pkgs.playerctl
   ];

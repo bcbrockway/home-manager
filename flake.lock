@@ -85,29 +85,12 @@
         "type": "indirect"
       }
     },
-    "nixpkgs-waybar": {
-      "locked": {
-        "lastModified": 1795095985,
-        "narHash": "sha256-DOTZsOOoEtOY0ysY9L6JzyDHZm4lGBr6P1bt1mFXcRw=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "19cfded70b91ca0981373973c5b1efffdd4d6647",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "19cfded70b91ca0981373973c5b1efffdd4d6647",
-        "type": "github"
-      }
-    },
     "root": {
       "inputs": {
         "breezex-dark": "breezex-dark",
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
-        "nixpkgs-waybar": "nixpkgs-waybar",
         "rose-pine-hyprcursor": "rose-pine-hyprcursor"
       }
     },

@@ -31,16 +31,26 @@ hl.monitor({
 
 
 -- Tab bar text for grouped windows (defaults were font_size 8, height 14).
--- height 18 (was 22) and text_offset 6 (positive = up) pull the title closer to the top gap.
+-- height 18 (was 22) tightens the bar. text_offset 0 centres the title in it;
+-- positive values raise the title and clip its top edge.
 hl.config({
     group = {
         groupbar = {
             font_size = 14,
             height    = 18,
-            text_offset = 6,
+            text_offset = 0,
             keep_upper_gap = false,  -- no gap above grouped windows
         },
     },
+})
+
+-- Drop only the top outer gap when a single group fills the workspace, so the bar
+-- sits right under Waybar. w[tv1] = exactly one visible tiled window (hidden group
+-- members don't count), w[tg1] = exactly one tiled group. Any other tiled window
+-- on the workspace brings the normal gaps_out back.
+hl.workspace_rule({
+    workspace = "w[tv1] w[tg1]",
+    gaps_out  = { top = 3, right = 10, bottom = 10, left = 10 },
 })
 
 -- Workspaces 1-3 go on the top screen, 4-10 on the bottom screen.
