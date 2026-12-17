@@ -89,9 +89,10 @@
     # fonts into ~/Library/Fonts/HomeManager, so this also works there.
     ubuntu-font-family
 
-    # AWS
+    # AWS / Azure
     aws-nuke
     latest.awscli2
+    latest.azure-cli
 
     # Languages
     latest.cue
